@@ -1,0 +1,108 @@
+use practice;
+CREATE DATABASE Newdb;
+CREATE TABLE Customers (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_name VARCHAR(100) ,
+    phone VARCHAR(15) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    city VARCHAR(50)
+);
+
+CREATE TABLE Vehicles (
+    vehicle_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT ,
+    vehicle_number VARCHAR(20) NOT NULL UNIQUE,
+    brand VARCHAR(50),
+    model VARCHAR(50),
+    vehicle_type VARCHAR(30),
+    FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
+);
+
+CREATE TABLE Mechanics (
+    mechanic_id INT PRIMARY KEY AUTO_INCREMENT,
+    mechanic_name VARCHAR(100) NOT NULL,
+    specialization VARCHAR(50),
+    experience INT,            
+    phone VARCHAR(15)
+);
+
+CREATE TABLE Service_Records (
+    service_id INT PRIMARY KEY AUTO_INCREMENT,
+    vehicle_id INT NOT NULL,
+    mechanic_id  INT NOT NULL,
+    service_date DATE ,
+    service_type VARCHAR(50),
+    problem_description  TEXT,
+    service_cost DECIMAL(10,2),
+    status VARCHAR(20) DEFAULT 'Pending',
+    FOREIGN KEY (vehicle_id)  REFERENCES Vehicles(vehicle_id),
+    FOREIGN KEY (mechanic_id) REFERENCES Mechanics(mechanic_id)
+);
+
+INSERT INTO customers (customer_name, phone, email, city) VALUES
+('Arun Kumar', '9876543210', 'arun@gmail.com', 'Chennai'),
+('Priya Devi', '9123456780','priya@gmail.com', 'Coimbatore'),
+('Karthik Raja','9988776655', 'karthik@gmail.com','Madurai'),
+('Divya S','9445566778', 'divya@gmail.com', 'Trichy'),
+('Suresh M','9001122334', 'suresh@gmail.com', 'Salem');
+
+INSERT INTO vehicles (customer_id, vehicle_number, brand, model, vehicle_type) VALUES
+(1,'TN09AB1234','Honda','City','Car'),
+(1,'TN09CD5678','Hero',  'Splendor','Bike'),
+(2,'TN37EF9012','Maruti','Swift','Car'),
+(3,'TN58GH3456','Bajaj', 'Pulsar', 'Bike'),
+(4 ,'TN45IJ7890','Hyundai', 'Creta','Car'),
+(5,'TN30KL2345','TVS', 'Jupiter', 'Scooter');
+
+INSERT INTO mechanics (mechanic_name, specialization, experience, phone) VALUES
+('Ravi', 'Engine', 8, '9840011223'),
+('Murugan','Electrical', 5, '9840033445'),
+('Senthil','Body Work', 10,'9840055667'),
+('Ganesh', 'General', 3, '9840077889');
+
+INSERT INTO service_records (vehicle_id, mechanic_id, service_date, service_type, problem_description, service_cost, status) VALUES
+(1, 1,'2026-11-02', 'Engine Repair', 'Engine overheating', 8500, 'Completed'),
+(2, 4,'2026-11-05', 'General Service','Regular oil change',  950, 'Completed'),
+(3, 2,'2026-11-10', 'Electrical', 'Battery not charging', 3200, 'Completed'),
+(4, 1,'2026-11-18', 'Engine Repair','Starting problem',  2500, 'In Progress'),
+(5, 3,'2026-11-25', 'Body Work', 'Rear bumper dent', 6000, 'Pending'),
+(6, 4,'2026-12-01', 'General Service','Brake check and oil change', 1200, 'Pending'),
+(1, 2,'2026-12-03', 'Electrical', 'Headlight not working',800, 'Pending');
+
+SELECT c.customer_name,v.vehicle_number FROM Customers c JOIN Vehicles v ON v.customer_id=c.customer_id;
+SELECT c.customer_name,v.vehicle_number,v.brand,v.model FROM Vehicles v JOIN Customers c ON v.customer_id=c.customer_id;
+SELECT s.*,v.vehicle_number FROM service_records s JOIN Vehicles v On s.vehicle_id=v.vehicle_id;
+SELECT m.mechanic_name, s.service_id, s.service_date, s.service_type,s.problem_description, s.service_cost, s.status
+FROM Mechanics m JOIN service_records s ON m.mechanic_id = s.mechanic_id;
+SELECT c.customer_name,v.vehicle_number,s.service_cost FROM Customers c JOIN Vehicles v ON v.customer_id=c.customer_id
+JOIN service_records s ON s.vehicle_id=v.vehicle_id;
+
+SELECT c.customer_name,v.vehicle_number,m.mechanic_name,s.service_type FROM Customers c JOIN Vehicles v ON v.customer_id=c.customer_id
+JOIN service_records s ON s.vehicle_id=v.vehicle_id JOIN Mechanics m ON s.mechanic_id=m.mechanic_id;
+SELECT c.customer_name,v.brand, s.service_date,s.service_cost FROM Customers c JOIN Vehicles v ON v.customer_id=c.customer_id
+JOIN service_records s ON s.vehicle_id=v.vehicle_id;
+SELECT m.mechanic_name,c.customer_name,v.vehicle_number FROM Mechanics m JOIN service_records s ON s.mechanic_id=m.mechanic_id
+JOIN Vehicles v ON s.vehicle_id=v.vehicle_id JOIN Customers c ON v.customer_id=c.customer_id;
+SELECT s.service_id,s.vehicle_id,s.mechanic_id,s.service_date,s.service_type,s.problem_description,s.service_cost,s.status,c.customer_id,
+c.customer_name,c.phone AS customer_phone,c.email AS customer_email,c.city,v.vehicle_number,v.brand,v.model,v.vehicle_type,m.mechanic_name,
+m.specialization,m.experience,m.phone AS mechanic_phone FROM service_records s JOIN Vehicles v  ON s.vehicle_id = v.vehicle_id
+JOIN Customers c ON v.customer_id = c.customer_id JOIN Mechanics m ON s.mechanic_id = m.mechanic_id;
+SELECT  c.customer_name FROM Customers c JOIN Vehicles v ON c.customer_id = v.customer_id
+JOIN Service_Records s ON v.vehicle_id  = s.vehicle_id WHERE s.service_type = 'Engine Repair';
+                                                                    
+SELECT c.customer_name FROM Customers c LEFT JOIN Vehicles v ON c.customer_id = v.customer_id WHERE v.vehicle_id IS NULL;
+SELECT v.vehicle_number, v.brand, v.model FROM Vehicles v LEFT JOIN service_records s ON v.vehicle_id = s.vehicle_id WHERE s.service_id IS NULL;
+SELECT v.vehicle_number, v.brand, v.model, s.service_id, s.service_date FROM Vehicles v LEFT JOIN service_records s ON v.vehicle_id = s.vehicle_id;
+SELECT m.mechanic_id, m.mechanic_name FROM mechanics m LEFT JOIN service_records s ON m.mechanic_id = s.mechanic_id WHERE s.service_id IS NULL;
+SELECT c.customer_id, c.customer_name FROM customers c LEFT JOIN vehicles v ON c.customer_id = v.customer_id LEFT JOIN service_records s
+ON v.vehicle_id = s.vehicle_id WHERE s.service_id IS NULL;
+
+SELECT c.customer_name, COUNT(v.vehicle_id) AS total_vehicles FROM customers c  LEFT JOIN vehicles v ON c.customer_id = v.customer_id GROUP BY c.customer_id, c.customer_name;
+SELECT m.mechanic_name, COUNT(s.service_id) AS total_services FROM mechanics m LEFT JOIN service_records s ON m.mechanic_id = s.mechanic_id GROUP BY m.mechanic_id, m.mechanic_name;
+SELECT c.customer_name, SUM(s.service_cost) AS total_cost FROM customers c JOIN vehicles v ON c.customer_id = v.customer_id
+JOIN service_records s ON v.vehicle_id = s.vehicle_id GROUP BY c.customer_id, c.customer_name;
+SELECT m.mechanic_name, COUNT(s.service_id) AS total_services FROM mechanics m JOIN service_records s ON m.mechanic_id = s.mechanic_id
+GROUP BY m.mechanic_id, m.mechanic_name ORDER BY total_services DESC LIMIT 1;
+SELECT c.customer_name, SUM(s.service_cost) AS total_cost FROM customers c JOIN vehicles v ON c.customer_id = v.customer_id
+JOIN service_records s ON v.vehicle_id = s.vehicle_id GROUP BY c.customer_id, c.customer_name HAVING SUM(s.service_cost) > 5000;
+SELECT service_type, COUNT(*) AS total_count FROM service_records GROUP BY service_type ORDER BY total_count DESC LIMIT 1;
